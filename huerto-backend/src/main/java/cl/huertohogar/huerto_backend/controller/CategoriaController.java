@@ -8,11 +8,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/categorias")
+@Tag(name = "Categorias", description = "Gestion de categorias")
 public class CategoriaController {
 
     private final CategoriaService categoriaService;
@@ -91,7 +93,7 @@ public class CategoriaController {
     // ==========================================
     // GET - LISTAR TODAS LAS CATEGORIAS
     // ==========================================
-
+    @Operation(summary = "Listar categorias")
     @GetMapping
     public List<CategoriaRespuesta> listar() {
 
@@ -104,7 +106,7 @@ public class CategoriaController {
     // ==========================================
     // GET - BUSCAR CATEGORIA POR ID
     // ==========================================
-
+    @Operation(summary = "Buscar categoria por ID")
     @GetMapping("/{id}")
     public CategoriaRespuesta obtenerPorId(
             @PathVariable Long id
@@ -119,7 +121,7 @@ public class CategoriaController {
     // ==========================================
     // POST - CREAR CATEGORIA
     // ==========================================
-
+    @Operation(summary = "Crear una categoria")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CategoriaRespuesta crear(
@@ -141,7 +143,7 @@ public class CategoriaController {
     // ==========================================
     // PUT - ACTUALIZAR CATEGORIA
     // ==========================================
-
+    @Operation(summary = "Actualizar una categoria")
     @PutMapping("/{id}")
     public CategoriaRespuesta actualizar(
             @PathVariable Long id,
@@ -164,7 +166,7 @@ public class CategoriaController {
     // ==========================================
     // DELETE - ELIMINAR CATEGORIA
     // ==========================================
-
+    @Operation(summary = "Eliminar una categoria")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(
