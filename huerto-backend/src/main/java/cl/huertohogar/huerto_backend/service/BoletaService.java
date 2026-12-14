@@ -77,6 +77,9 @@ public class BoletaService {
             );
         }
 
+        boolean pagoAprobado =
+                !"RECHAZADO".equalsIgnoreCase(solicitud.resultadoPago());
+
         // 4. Validar las cantidades y evitar duplicados
         // TreeMap ordena los IDs para bloquearlos
         // siempre en el mismo orden.
@@ -171,7 +174,7 @@ public class BoletaService {
         boleta.setUsuario(usuario);
         boleta.setFecha(LocalDateTime.now());
         boleta.setTotal((int) totalCalculado);
-        boleta.setEstado("PENDIENTE");
+        boleta.setEstado(pagoAprobado ? "PAGADA" : "RECHAZADA");
 
         Boleta boletaGuardada = boletaRepository.save(boleta);
 
@@ -183,11 +186,12 @@ public class BoletaService {
 
             Producto producto = linea.producto();
 
-            producto.setStock(
-                    producto.getStock() - linea.cantidad()
-            );
-
-            productoRepository.save(producto);
+            if (pagoAprobado) {
+                producto.setStock(
+                        producto.getStock() - linea.cantidad()
+                );
+                productoRepository.save(producto);
+            }
 
             DetalleBoleta detalle = new DetalleBoleta();
 
