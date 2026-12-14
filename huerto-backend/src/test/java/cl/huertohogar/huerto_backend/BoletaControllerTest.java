@@ -83,7 +83,7 @@ class BoletaControllerTest {
                 )
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.total").value(3000))
-                .andExpect(jsonPath("$.estado").value("PENDIENTE"))
+                .andExpect(jsonPath("$.estado").value("PAGADA"))
                 .andExpect(jsonPath("$.detalles[0].cantidad").value(3))
                 .andExpect(jsonPath("$.detalles[0].subtotal").value(3000));
 
@@ -251,12 +251,12 @@ class BoletaControllerTest {
                                         producto.getId(),
                                         1
                                 )
-                        )
+                        ),
+                        null
                 ),
                 cliente.getCorreo()
         );
     }
-
     // PRUEBA 9: ADMIN puede registrar una compra
     @Test
     void administradorPuedeComprar() throws Exception {
@@ -271,7 +271,7 @@ class BoletaControllerTest {
                 )
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.total").value(2000))
-                .andExpect(jsonPath("$.estado").value("PENDIENTE"));
+                .andExpect(jsonPath("$.estado").value("PAGADA"));
     }
 
     // PRUEBA 10: aplicar descuento al precio real
@@ -367,4 +367,65 @@ class BoletaControllerTest {
         );
     }
 
+    // PRUEBA 12: pago rechazado guarda la boleta
+    // pero no descuenta stock
+    @Test
+    void pagoRechazadoNoDescuentaStock() throws Exception {
+
+        String json = """
+                {
+                  "detalles": [
+                    {
+                      "productoId": %d,
+                      "cantidad": 3
+                    }
+                  ],
+                  "resultadoPago": "RECHAZADO"
+                }
+                """.formatted(producto.getId());
+
+        mockMvc.perform(
+                        post("/api/v1/boletas")
+                                .with(autenticar(cliente))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(json)
+                )
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.estado").value("RECHAZADA"))
+                .andExpect(jsonPath("$.total").value(3000));
+
+        Producto actualizado = productoRepository
+                .findById(producto.getId())
+                .orElseThrow();
+
+        assertEquals(10, actualizado.getStock().intValue());
+    }
+
+    // PRUEBA 13: resultado de pago invalido
+    @Test
+    void rechazaResultadoPagoInvalido() throws Exception {
+
+        String json = """
+                {
+                  "detalles": [
+                    {
+                      "productoId": %d,
+                      "cantidad": 1
+                    }
+                  ],
+                  "resultadoPago": "TALVEZ"
+                }
+                """.formatted(producto.getId());
+
+        mockMvc.perform(
+                        post("/api/v1/boletas")
+                                .with(autenticar(cliente))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(json)
+                )
+                .andExpect(status().isBadRequest());
+    }
+
 }
+
+
