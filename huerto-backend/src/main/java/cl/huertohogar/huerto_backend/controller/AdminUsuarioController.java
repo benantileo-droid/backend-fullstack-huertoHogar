@@ -12,11 +12,13 @@ import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/admin/usuarios")
+@Tag(name = "Administracion de usuarios", description = "Solo para ADMIN")
 public class AdminUsuarioController {
 
     private final UsuarioRepository usuarioRepository;
@@ -102,7 +104,7 @@ public class AdminUsuarioController {
     // ==========================================
     // GET - LISTAR USUARIOS
     // ==========================================
-
+    @Operation(summary = "Listar usuarios")
     @GetMapping
     @Transactional(readOnly = true)
     public List<UsuarioRespuestaDTO> listar(
@@ -126,7 +128,7 @@ public class AdminUsuarioController {
     // ==========================================
     // PUT - CAMBIAR ROL DE UN USUARIO
     // ==========================================
-
+    @Operation(summary = "Cambiar el rol de un usuario")
     @PutMapping("/{id}/rol")
     @Transactional
     public UsuarioRespuestaDTO cambiarRol(
