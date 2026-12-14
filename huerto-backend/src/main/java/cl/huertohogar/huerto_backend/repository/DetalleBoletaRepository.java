@@ -11,4 +11,7 @@ public interface DetalleBoletaRepository
 
     // Buscar los productos de una boleta
     List<DetalleBoleta> findByBoleta_Id(Long boletaId);
+
+    // Saber si un producto ya tiene ventas
+    boolean existsByProducto_Id(Long productoId);
 }
