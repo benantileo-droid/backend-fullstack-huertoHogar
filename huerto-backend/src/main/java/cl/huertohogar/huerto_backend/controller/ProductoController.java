@@ -1,6 +1,8 @@
 
 package cl.huertohogar.huerto_backend.controller;
 
+import org.springframework.web.server.ResponseStatusException;
+import java.util.Map;
 import cl.huertohogar.huerto_backend.dto.ProductoDTO;
 import cl.huertohogar.huerto_backend.service.ProductoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -148,6 +150,16 @@ public class ProductoController {
         }
 
         return ResponseEntity.notFound().build();
+    }
+
+    // Devolver el mensaje del error en la respuesta
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> manejarError(
+            ResponseStatusException error) {
+
+        return ResponseEntity
+                .status(error.getStatusCode())
+                .body(Map.of("mensaje", error.getReason()));
     }
 
 }

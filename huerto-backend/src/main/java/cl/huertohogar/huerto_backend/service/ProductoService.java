@@ -6,10 +6,13 @@ import cl.huertohogar.huerto_backend.entity.Categoria;
 import cl.huertohogar.huerto_backend.entity.Producto;
 import cl.huertohogar.huerto_backend.repository.CategoriaRepository;
 import cl.huertohogar.huerto_backend.repository.ProductoRepository;
-
+import cl.huertohogar.huerto_backend.repository.DetalleBoletaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import cl.huertohogar.huerto_backend.repository.DetalleBoletaRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,13 +21,16 @@ public class ProductoService {
 
     private final ProductoRepository productoRepository;
     private final CategoriaRepository categoriaRepository;
+    private final DetalleBoletaRepository detalleBoletaRepository;
 
     public ProductoService(
             ProductoRepository productoRepository,
-            CategoriaRepository categoriaRepository) {
+            CategoriaRepository categoriaRepository,
+            DetalleBoletaRepository detalleBoletaRepository) {
 
         this.productoRepository = productoRepository;
         this.categoriaRepository = categoriaRepository;
+        this.detalleBoletaRepository = detalleBoletaRepository;
     }
 
     // GET: Listar todos los productos
@@ -106,6 +112,11 @@ public class ProductoService {
 
                     ProductoDTO eliminado =
                             convertirADTO(producto);
+                    if (detalleBoletaRepository.existsByProducto_Id(id)) {
+                        throw new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "No se puede eliminar: el producto tiene ventas registradas");
+                    }
 
                     productoRepository.delete(producto);
 
